@@ -1,0 +1,67 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+Vagrant.configure("2") do |config|
+  # 📦 Box Configuration
+  config.vm.box = "bento/ubuntu-24.04"
+  config.vm.box_check_update = true
+
+  # 📛 Hostname
+  config.vm.hostname = "OpsFlow-DEV-DEV-server"
+
+  # ⏳ Boot Timeout Settings
+  config.vm.boot_timeout = 600
+
+  # 📁 Shared Folders
+  config.vm.synced_folder ".", "/vagrant", disabled: false
+   
+  # 🌐 Network Settings
+  config.vm.network "private_network", ip: "192.168.56.56"
+
+
+  # 🔌 Port Forwarding
+  # Host ports 8080-8090 → VM ports 8080-8090
+  (8080..8090).each do |port|
+    config.vm.network "forwarded_port",
+      guest: port,
+      host: port,
+      auto_correct: true
+  end
+
+
+  # ⚙️ Provider Customization
+  config.vm.provider "virtualbox" do |vb|
+    vb.name = "OpsFlow-DEV-server"
+    vb.memory = 8192
+    vb.cpus = 3 # because the host is quad-core
+    vb.gui = false
+  end
+
+  config.vm.provision "shell", inline: <<-SHELL
+    apt-get update -y
+    sudo apt update
+    sudo apt install fontconfig openjdk-21-jre
+    java -version
+
+    sudo wget -O /etc/apt/keyrings/jenkins-keyring.asc \
+  https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key
+    echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc]" \
+      https://pkg.jenkins.io/debian-stable binary/ | sudo tee \
+      /etc/apt/sources.list.d/jenkins.list > /dev/null
+    sudo apt update
+    sudo apt install jenkins
+    sudo systemctl daemon-reload
+    sudo systemctl enable --now jenkins
+    sudo systemctl status jenkins
+    sudo ufw allow 8080
+    sudo ufw reload
+    sudo cat /var/lib/jenkins/secrets/initialAdminPassword
+
+
+    sudo apt-get update
+    curl -sfL https://get.k3s.io | sh -
+    sudo systemctl is-active  k3s
+    sudo kubectl get nodes
+    SHELL
+
+end
