@@ -7,7 +7,7 @@ Vagrant.configure("2") do |config|
   config.vm.box_check_update = true
 
   # 📛 Hostname
-  config.vm.hostname = "OpsFlow-DEV-DEV-server"
+  config.vm.hostname = "OpsFlow-DEV-server"
 
   # ⏳ Boot Timeout Settings
   config.vm.boot_timeout = 600
@@ -37,31 +37,50 @@ Vagrant.configure("2") do |config|
     vb.gui = false
   end
 
+
+  config.vm.provision "shell", path: "jenkins_zero_manual.sh"
+
   config.vm.provision "shell", inline: <<-SHELL
-    apt-get update -y
-    sudo apt update
-    sudo apt install fontconfig openjdk-21-jre
-    java -version
 
-    sudo wget -O /etc/apt/keyrings/jenkins-keyring.asc \
-  https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key
-    echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc]" \
-      https://pkg.jenkins.io/debian-stable binary/ | sudo tee \
-      /etc/apt/sources.list.d/jenkins.list > /dev/null
-    sudo apt update
-    sudo apt install jenkins
-    sudo systemctl daemon-reload
-    sudo systemctl enable --now jenkins
-    sudo systemctl status jenkins
-    sudo ufw allow 8080
-    sudo ufw reload
-    sudo cat /var/lib/jenkins/secrets/initialAdminPassword
-
-
-    sudo apt-get update
+    sudo apt-get update -qq > /dev/null
     curl -sfL https://get.k3s.io | sh -
+    echo "systemctl is-active  k3s ? "
     sudo systemctl is-active  k3s
+    sleep 3
     sudo kubectl get nodes
+
+    # Fixing the issue of `sudo kubectl` 
+    echo "alias kubectl='sudo kubectl'" >> ~/.bashrc 
+    source ~/.bashrc  
+    kubectl get nodes 
+    sudo apt update -qq > /dev/null 
+    sudo apt install -qq -y fontconfig openjdk-21-jre > /dev/null 
+    java -version
+ 
+    # Install docker
+    echo "Installing docker..."
+    curl -fsSL https://get.docker.com -o get-docker.sh
+    sudo sh get-docker.sh > /dev/null
+
+    sudo apt update -qq > /dev/null
+
+    # Manage docker as a non-root user
+    sudo groupadd -f docker
+    sudo usermod -aG docker jenkins
+    sudo usermod -aG docker vagrant
+    sudo systemctl restart docker
+    sudo systemctl restart jenkins
+
+    echo "installing npm"
+    sudo apt install -y npm
+
+    echo "installing trivy."
+    curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sudo sh -s -- -b /usr/local/bin v0.76.2
+
+    echo "installing awscli install-script"
+    sudo apt install -y unzip
+    curl -fsSL https://awscli.amazonaws.com/v2/install.sh | bash
+    
     SHELL
 
 end
