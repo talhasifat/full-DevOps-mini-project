@@ -92,3 +92,30 @@ variable "enable_ssm" {
   type        = bool
   default     = false
 }
+
+variable "instance_type" {
+  description = "PROD EC2 instance type (linux/amd64; t3a.medium fits 4 GiB min & $10 budget)"
+  type        = string
+  default     = "t3a.medium"
+
+  validation {
+    condition     = can(regex("^(t3|t3a)\\.(micro|small|medium|large)$", var.instance_type))
+    error_message = "Use an allowed linux/amd64 family and size (t3 or t3a: micro, small, medium, or large)."
+  }
+}
+
+variable "root_volume_size_gb" {
+  description = "Root gp3 EBS volume size in GiB (max 50 GiB per AWS Guidelines)"
+  type        = number
+  default     = 30
+
+  validation {
+    condition     = var.root_volume_size_gb >= 20 && var.root_volume_size_gb <= 50
+    error_message = "Root EBS volume size must be between 20 and 50 GiB."
+  }
+}
+
+variable "ssh_public_key" {
+  description = "Public SSH key content for EC2 key pair (never put private keys here)"
+  type        = string
+}
