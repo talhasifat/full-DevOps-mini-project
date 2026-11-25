@@ -74,14 +74,24 @@ pipeline {
             }
         }
 
+        stage('Update Trivy DB') {
+            steps {
+                echo "Downloading/updating Trivy vulnerability DB...from alternate links if timeout happens"
+                sh '''
+                    trivy image --download-db-only --no-progress --timeout 5m --db-repository ghcr.io/aquasecurity/trivy-db || \
+                    trivy image --download-db-only --no-progress --timeout 5m --db-repository public.ecr.aws/aquasecurity/trivy-db
+                '''
+            }
+        }
+
         stage('Trivy Security Scan') {
             parallel {
                 stage('Scan Frontend Image') {
                     steps {
                         echo "Scanning ${FRONTEND_IMAGE}:${IMAGE_TAG} for ${TRIVY_SEVERITY} vulnerabilities..."
                         sh """
-                            trivy image --no-progress --severity ${TRIVY_SEVERITY} --format json -o trivy-frontend-${IMAGE_TAG}.json ${FRONTEND_IMAGE}:${IMAGE_TAG}
-                            trivy image --no-progress --severity ${TRIVY_SEVERITY} --exit-code 1 --format table -o trivy-frontend-${IMAGE_TAG}.txt ${FRONTEND_IMAGE}:${IMAGE_TAG}
+                            trivy image --skip-db-update --no-progress --timeout 15m --severity ${TRIVY_SEVERITY} --format json -o trivy-frontend-${IMAGE_TAG}.json ${FRONTEND_IMAGE}:${IMAGE_TAG}
+                            trivy image --skip-db-update --no-progress --timeout 15m --severity ${TRIVY_SEVERITY} --exit-code 1 --format table -o trivy-frontend-${IMAGE_TAG}.txt ${FRONTEND_IMAGE}:${IMAGE_TAG}
                         """
                     }
                 }
@@ -89,8 +99,8 @@ pipeline {
                     steps {
                         echo "Scanning ${BACKEND_IMAGE}:${IMAGE_TAG} for ${TRIVY_SEVERITY} vulnerabilities..."
                         sh """
-                            trivy image --no-progress --severity ${TRIVY_SEVERITY} --format json -o trivy-backend-${IMAGE_TAG}.json ${BACKEND_IMAGE}:${IMAGE_TAG}
-                            trivy image --no-progress --severity ${TRIVY_SEVERITY} --exit-code 1 --format table -o trivy-backend-${IMAGE_TAG}.txt ${BACKEND_IMAGE}:${IMAGE_TAG}
+                            trivy image --skip-db-update --no-progress --timeout 15m --severity ${TRIVY_SEVERITY} --format json -o trivy-backend-${IMAGE_TAG}.json ${BACKEND_IMAGE}:${IMAGE_TAG}
+                            trivy image --skip-db-update --no-progress --timeout 15m --severity ${TRIVY_SEVERITY} --exit-code 1 --format table -o trivy-backend-${IMAGE_TAG}.txt ${BACKEND_IMAGE}:${IMAGE_TAG}
                         """
                     }
                 }
