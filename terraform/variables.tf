@@ -1,0 +1,94 @@
+variable "region" {
+  description = "Team 04 region"
+  type        = string
+  default     = "us-east-2"
+}
+
+variable "aws_profile" {
+  description = "Local AWS CLI profile"
+  type        = string
+  default     = "nexora"
+}
+
+variable "owner" {
+  description = "Engineer responsible for these resources"
+  type        = string
+}
+
+variable "team" {
+  description = "Lower-case team name used in resource names"
+  type        = string
+  default     = "rigel"
+}
+
+variable "components" {
+  description = "Image components that get an ECR repository"
+  type        = set(string)
+  default     = ["frontend", "backend"]
+}
+
+variable "keep_last_images" {
+  description = "How many images to keep per repository"
+  type        = number
+  default     = 10
+}
+
+variable "vpc_cidr" {
+  description = "Team 04 VPC CIDR (from the AWS guidelines)"
+  type        = string
+  default     = "10.64.0.0/16"
+}
+
+variable "public_subnet_cidr" {
+  description = "Single public subnet inside the VPC"
+  type        = string
+  default     = "10.64.1.0/24"
+}
+
+variable "availability_zone" {
+  description = "PROD runs in ONE zone, chosen explicitly"
+  type        = string
+  default     = "us-east-2a"
+}
+
+variable "approved_source_cidrs" {
+  description = "Approved source ranges (office public IP as /32)"
+  type        = list(string)
+
+  validation {
+    condition = alltrue([
+      for c in var.approved_source_cidrs : can(cidrhost(c, 0)) && c != "0.0.0.0/0"
+    ])
+    error_message = "Use valid CIDRs such as 203.0.113.25/32. 0.0.0.0/0 is not allowed."
+  }
+}
+
+variable "http_port" {
+  description = "OpsFlow HTTP entry point on the instance"
+  type        = number
+  default     = 80
+}
+
+variable "metrics_port" {
+  description = "Metrics port scraped by our own Prometheus (decide in DR-4)"
+  type        = number
+  default     = 9100
+}
+
+variable "enable_ssh" {
+  description = "Open SSH (22) to approved sources only"
+  type        = bool
+  default     = true
+}
+
+variable "allow_k8s_api" {
+  description = "Open the Kubernetes API (6443) to approved sources only (decide in DR-3)"
+  type        = bool
+  default     = false
+}
+
+variable "enable_ssm" {
+  description = "Give the instance role Session Manager permissions"
+  type        = bool
+  default     = false
+}
