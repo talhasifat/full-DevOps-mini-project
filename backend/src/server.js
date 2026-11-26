@@ -182,7 +182,7 @@ app.use((error, _req, res, _next) => {
   res.status(forbidden ? 403 : 500).json({ error: forbidden ? 'Forbidden origin' : 'Unexpected server error' });
 });
 
-const port = Number(process.env.PORT || 8080);
+const port = Number(process.env.PORT || 3000);
 // Keep the HTTP liveness endpoint available when MySQL is down; /health/ready
 // reports 503 until the database can be reached. Log state changes for operators.
 const databaseMonitor = createDatabaseMonitor({ probe: dbReady });
