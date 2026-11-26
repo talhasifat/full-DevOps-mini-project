@@ -125,7 +125,7 @@ pipeline {
 
         stage('Deploy to DEV (k3s)') {
             steps {
-                echo "Importing scanned images into k3s and deploying to ${K8S_NAMESPACE}..."
+                echo "Importing scanned images into k3s and deploying to namespace: ${K8S_NAMESPACE}..."
                 sh """
                     
                     if k3s ctr version >/dev/null 2>&1; then
@@ -136,15 +136,23 @@ pipeline {
 
                     docker save ${FRONTEND_IMAGE}:${IMAGE_TAG} | \$CTR images import -
                     docker save ${BACKEND_IMAGE}:${IMAGE_TAG} | \$CTR images import -
-                    cp ~/secret.yaml k8s/overlays/dev/secret.yaml
-                    kubectl apply -k k8s/overlays/dev
+                """
+
+                    withCredentials([file(credentialsId: 'dev-k8-secret-yaml-file', variable: 'K8s_SECRET_YAML')]) {
+                        sh """    
+                            cp "$K8s_SECRET_YAML" k8s/overlays/dev/secret.yaml
+                            kubectl apply -k k8s/overlays/dev
+                       """
+
+                    }
+                sh """    
                     kubectl -n ${K8S_NAMESPACE} set image deployment/opsflow-backend backend=${BACKEND_IMAGE}:${IMAGE_TAG}
                     kubectl -n ${K8S_NAMESPACE} set image deployment/opsflow-frontend frontend=${FRONTEND_IMAGE}:${IMAGE_TAG}
 
                     kubectl -n ${K8S_NAMESPACE} rollout status deployment/opsflow-backend --timeout=180s
                     kubectl -n ${K8S_NAMESPACE} rollout status deployment/opsflow-frontend --timeout=180s
                 """
-            }
+             }
         }
 
         stage('Smoke Test (DEV)') {
@@ -188,6 +196,8 @@ pipeline {
         always {
             archiveArtifacts artifacts: 'trivy-*.json, trivy-*.txt', allowEmptyArchive: true
             echo "Pipeline execution finished for ${IMAGE_TAG ?: BUILD_NUMBER}."
+            sh 'rm -f k8s/overlays/dev/secret.yaml'
+
         }
         success {
             echo "Checkout, tests, builds, Trivy scan, DEV k3s deploy, and smoke tests succeeded!"
