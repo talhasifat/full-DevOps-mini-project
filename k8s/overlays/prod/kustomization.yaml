@@ -1,0 +1,30 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: opsflow-prod
+
+labels:
+  - includeSelectors: false
+    pairs:
+      app: opsflow
+      team: rigel
+      env: prod
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - ../../base
+
+replicas:
+  - name: opsflow-backend
+    count: 2
+  - name: opsflow-frontend
+    count: 2
+
+images:
+  - name: opsflow-rigel-backend
+    newName: 072262450408.dkr.ecr.us-east-2.amazonaws.com/opsflow-rigel-backend
+    newTag: v1.0.0
+  - name: opsflow-rigel-frontend
+    newName: 072262450408.dkr.ecr.us-east-2.amazonaws.com/opsflow-rigel-frontend
+    newTag: v1.0.0
