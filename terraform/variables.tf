@@ -11,8 +11,9 @@ variable "aws_profile" {
 }
 
 variable "owner" {
-  description = "Engineer responsible for these resources"
+  description = "Responsible team/engineer tag for shared PROD resources"
   type        = string
+  default     = "team-rigel"
 }
 
 variable "team" {
