@@ -26,6 +26,13 @@ LABEL org.opencontainers.image.title="opsflow-rigel-backend" \
 RUN addgroup -g 1001 -S appgroup \
     && adduser -u 1001 -S appuser -G appgroup
 
+# Remove global npm/npx/corepack from runtime image (only node is needed at runtime).
+RUN rm -rf /usr/local/lib/node_modules/npm \
+           /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm \
+           /usr/local/bin/npx \
+           /usr/local/bin/corepack
+
 COPY --from=deps --chown=1001:1001 /app/node_modules ./node_modules
 COPY --chown=1001:1001 package.json ./
 COPY --chown=1001:1001 src ./src
