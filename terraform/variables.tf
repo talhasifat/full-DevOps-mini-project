@@ -36,13 +36,13 @@ variable "keep_last_images" {
 variable "vpc_cidr" {
   description = "Team 04 VPC CIDR (from the AWS guidelines)"
   type        = string
-  default     = "10.64.0.0/16"
+  default     = "10.14.0.0/16"
 }
 
 variable "public_subnet_cidr" {
   description = "Single public subnet inside the VPC"
   type        = string
-  default     = "10.64.1.0/24"
+  default     = "10.14.1.0/24"
 }
 
 variable "availability_zone" {
