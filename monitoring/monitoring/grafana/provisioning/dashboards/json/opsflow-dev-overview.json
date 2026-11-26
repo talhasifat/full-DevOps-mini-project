@@ -1,0 +1,102 @@
+{
+  "uid": "opsflow-rigel-dev-overview",
+  "title": "OpsFlow - Team Rigel (Local DEV)",
+  "tags": ["opsflow", "team-rigel", "dev"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": { "from": "now-30m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Local DEV Scrape Targets (team=rigel)",
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{team=\"rigel\", env=\"dev\"}",
+          "legendFormat": "{{job}}"
+        }
+      ],
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Ready DEV OpsFlow Pods",
+      "gridPos": { "h": 6, "w": 6, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(kube_pod_status_ready{team=\"rigel\", env=\"dev\", condition=\"true\", namespace=\"opsflow-dev\"})",
+          "legendFormat": "opsflow-dev ready pods"
+        }
+      ],
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "DEV MySQL PVCs Bound",
+      "gridPos": { "h": 6, "w": 6, "x": 18, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(kube_persistentvolumeclaim_status_phase{team=\"rigel\", env=\"dev\", namespace=\"opsflow-dev\", phase=\"Bound\"})",
+          "legendFormat": "Bound PVCs"
+        }
+      ],
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "DEV Pod Container Restarts",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (pod) (kube_pod_container_status_restarts_total{team=\"rigel\", env=\"dev\", namespace=\"opsflow-dev\"})",
+          "legendFormat": "{{pod}}"
+        }
+      ],
+      "fieldConfig": { "defaults": { "min": 0 }, "overrides": [] }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "DEV Backend Process CPU Rate",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(opsflow_process_process_cpu_user_seconds_total{team=\"rigel\", env=\"dev\"}[5m])",
+          "legendFormat": "{{service}} user CPU/s"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short", "min": 0 }, "overrides": [] }
+    }
+  ]
+}

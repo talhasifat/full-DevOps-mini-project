@@ -1,0 +1,55 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    team: "rigel"
+    platform: "opsflow"
+
+scrape_configs:
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["127.0.0.1:9090"]
+        labels:
+          team: "rigel"
+          env: "monitoring"
+          tier: "platform"
+
+  - job_name: "opsflow-app-dev"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["127.0.0.1:19101"]
+        labels:
+          team: "rigel"
+          env: "dev"
+          tier: "app"
+          service: "opsflow-backend"
+
+  - job_name: "k8s-workloads-dev"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["127.0.0.1:19102"]
+        labels:
+          team: "rigel"
+          env: "dev"
+          tier: "k8s"
+          service: "kube-state-metrics"
+
+  - job_name: "opsflow-app-prod"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["127.0.0.1:19201"]
+        labels:
+          team: "rigel"
+          env: "prod"
+          tier: "app"
+          service: "opsflow-backend"
+
+  - job_name: "k8s-workloads-prod"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["127.0.0.1:19202"]
+        labels:
+          team: "rigel"
+          env: "prod"
+          tier: "k8s"
+          service: "kube-state-metrics"
