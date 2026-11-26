@@ -10,13 +10,13 @@ terraform {
 
   # Optional: remote state in S3 (recommended by the guidelines).
   # Create the bucket first (nexora-rigel-tfstate-<suffix>), then uncomment.
-  # backend "s3" {
-  #   bucket       = "nexora-rigel-tfstate-<suffix>"
-  #   key          = "prod/terraform.tfstate"
-  #   region       = "us-east-2"
-  #   encrypt      = true
-  #   use_lockfile = true
-  # }
+  backend "s3" {
+    bucket       = "nexora-rigel-tfstate-0426"
+    key          = "prod/terraform.tfstate"
+    region       = "us-east-2"
+    encrypt      = true
+    use_lockfile = true
+  }
 }
 
 provider "aws" {
