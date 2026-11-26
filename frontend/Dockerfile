@@ -31,6 +31,13 @@ LABEL org.opencontainers.image.title="opsflow-rigel-frontend" \
 RUN addgroup -g 1001 -S appgroup \
     && adduser -u 1001 -S appuser -G appgroup
 
+# Remove global npm/npx/corepack from runtime image (only node is needed at runtime).
+RUN rm -rf /usr/local/lib/node_modules/npm \
+           /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm \
+           /usr/local/bin/npx \
+           /usr/local/bin/corepack
+
 # Copy only built assets and a minimal static server (no nginx).
 COPY --from=build --chown=1001:1001 /app/dist ./dist
 COPY --chown=1001:1001 docker-server.mjs ./docker-server.mjs

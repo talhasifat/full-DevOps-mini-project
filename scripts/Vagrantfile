@@ -48,8 +48,21 @@ Vagrant.configure("2") do |config|
     sudo systemctl is-active  k3s
     sleep 3
     sudo kubectl get nodes
+    echo "jenkins ALL=(ALL) NOPASSWD: $(which k3s) ctr images import *" | sudo tee /etc/sudoers.d/jenkins-k3s
+    sudo chmod 0440 /etc/sudoers.d/jenkins-k3s
+    sudo su - jenkins -c "sudo -n k3s ctr images import --help >/dev/null && echo OK"
+    sudo su - jenkins -c 'echo "export KUBECONFIG=var/lib/jenkins/.kube/config" >> ~/.bashrc' 
+    
+    sudo mkdir -p /var/lib/jenkins/.kube  
+    sudo cp /etc/rancher/k3s/k3s.yaml /var/lib/jenkins/.kube/config
+    sudo chown -R jenkins:jenkins /var/lib/jenkins/.kube
+    sudo chmod 0600 /var/lib/jenkins/.kube/config
+    echo "checking if jenkins user can run kubectl without sudo..."
+    sudo su - jenkins -c 'echo "export KUBECONFIG=var/lib/jenkins/.kube/config" >> ~/.bashrc'
+    sudo su - jenkins -c "kubectl get nodes"
 
-    # Fixing the issue of `sudo kubectl` 
+
+  # Fixing the issue of `sudo kubectl` 
     echo "alias kubectl='sudo kubectl'" >> ~/.bashrc 
     source ~/.bashrc  
     kubectl get nodes 

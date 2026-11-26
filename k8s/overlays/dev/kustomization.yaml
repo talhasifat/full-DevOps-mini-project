@@ -13,10 +13,11 @@ labels:
 resources:
   - namespace.yaml
   - configmap.yaml
+  - secret.yaml
   - ../../base
 
 images:
-  - name: opsflow-rigel-backend
+  - name: opsflow-backend
     newTag: dev
-  - name: opsflow-rigel-frontend
+  - name: opsflow-frontend
     newTag: dev
