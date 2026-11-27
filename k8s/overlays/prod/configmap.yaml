@@ -6,7 +6,7 @@ metadata:
 data:
   NODE_ENV: "production"
   APP_ENV: "PROD"
-  APP_VERSION: "1.0.0"
+  APP_VERSION: "1.0.3"
   PORT: "3000"
   DB_HOST: "opsflow-mysql"
   DB_PORT: "3306"
