@@ -1,4 +1,4 @@
-﻿{
+{
   "uid": "opsflow-rigel-overview",
   "title": "OpsFlow - Team Rigel (DEV & PROD)",
   "tags": ["opsflow", "team-rigel", "dev", "prod"],
@@ -181,6 +181,88 @@
         }
       ],
       "fieldConfig": { "defaults": { "unit": "short", "min": 0 }, "overrides": [] }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Cluster Nodes Ready",
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 21 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kube_node_status_condition{team=\"rigel\", env=~\"$env\", condition=\"Ready\", status=\"true\"}",
+          "legendFormat": "{{env}} / {{node}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "text": "NOT READY", "color": "red" },
+                "1": { "text": "READY", "color": "green" }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 1 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Pod Container Readiness (Probes)",
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 21 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kube_pod_container_status_ready{team=\"rigel\", env=~\"$env\", namespace=~\"opsflow-.*\"}",
+          "legendFormat": "{{env}} / {{pod}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": { "text": "NOT READY", "color": "red" },
+                "1": { "text": "READY", "color": "green" }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 1 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
     }
   ]
 }
