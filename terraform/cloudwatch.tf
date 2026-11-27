@@ -18,7 +18,10 @@ resource "aws_cloudwatch_metric_alarm" "ec2_recover" {
   threshold           = 0
   comparison_operator = "GreaterThanThreshold"
   treat_missing_data  = "missing"
-  alarm_actions       = ["arn:aws:automate:${var.region}:ec2:recover"]
+  alarm_actions = [
+    "arn:aws:automate:${var.region}:ec2:recover",
+    aws_sns_topic.alerts.arn,
+  ]
 }
 
 # Optional but easy to justify: sustained high CPU on a small burstable instance
@@ -34,4 +37,6 @@ resource "aws_cloudwatch_metric_alarm" "ec2_cpu_high" {
   threshold           = 80
   comparison_operator = "GreaterThanThreshold"
   treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.alerts.arn]
+  ok_actions          = [aws_sns_topic.alerts.arn]
 }
