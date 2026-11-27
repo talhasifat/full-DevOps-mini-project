@@ -6,3 +6,4 @@ resources:
   - mysql.yaml
   - backend.yaml
   - frontend.yaml
+  - kube-state-metrics.yaml

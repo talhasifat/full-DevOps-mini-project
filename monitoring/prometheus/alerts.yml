@@ -1,0 +1,23 @@
+groups:
+  - name: opsflow-rigel-alerts
+    rules:
+      - alert: OpsFlowTargetDown
+        expr: up{team="rigel"} == 0
+        for: 1m
+        labels:
+          team: rigel
+          severity: critical
+        annotations:
+          summary: "Target {{ $labels.job }} ({{$labels.env }}) is DOWN"
+          description: "Prometheus target {{ $labels.job }} in env={{$labels.env }} has been unreachable for more than 1 minute."
+
+      - alert: OpsFlowProdPodNotReady
+        expr: sum(kube_pod_status_ready{team="rigel", env="prod", namespace="opsflow-prod", condition="true"}) < 3
+        for: 1m
+        labels:
+          team: rigel
+          env: prod
+          severity: critical
+        annotations:
+          summary: "PROD OpsFlow ready pod count dropped below 3"
+          description: "opsflow-prod has fewer than 3 Ready pods."
