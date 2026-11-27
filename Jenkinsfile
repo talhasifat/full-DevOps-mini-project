@@ -513,16 +513,20 @@ EOF
                 }
             }
         }
-
+        
         stage('Verify PROD Deployment') {
             when {
                 expression { env.PIPELINE_MODE == 'PROD' }
             }
             steps {
                 echo "Running automated liveness, readiness, and API verification in ${PROD_NAMESPACE}..."
-                withCredentials([file(credentialsId: env.PROD_KUBECONFIG_CRED_ID, variable: 'KUBECONFIG')]) {
+                withCredentials([file(
+                    credentialsId: env.PROD_KUBECONFIG_CRED_ID,
+                    variable: 'KUBECONFIG'
+                )]) {
                     sh '''
-                        
+                        set -e
+
                         kubectl -n "$PROD_NAMESPACE" port-forward service/opsflow-backend 23000:3000 >/tmp/pf-prod-backend.log 2>&1 &
                         PF_BACKEND_PID=$!
                         kubectl -n "$PROD_NAMESPACE" port-forward service/opsflow-frontend 28080:80 >/tmp/pf-prod-frontend.log 2>&1 &
@@ -543,8 +547,41 @@ EOF
                     '''
                 }
             }
+            post {
+                failure {
+                    echo "PROD verification failed; attempting to roll back both deployments."
+                    withCredentials([file(
+                        credentialsId: env.PROD_KUBECONFIG_CRED_ID,
+                        variable: 'KUBECONFIG'
+                    )]) {
+                        sh '''
+                            set +e
+
+                            kubectl -n "$PROD_NAMESPACE" rollout undo deployment/opsflow-backend
+                            BACKEND_UNDO=$?
+
+                            kubectl -n "$PROD_NAMESPACE" rollout undo deployment/opsflow-frontend
+                            FRONTEND_UNDO=$?
+
+                            kubectl -n "$PROD_NAMESPACE" rollout status deployment/opsflow-backend --timeout=180s
+                            BACKEND_STATUS=$?
+
+                            kubectl -n "$PROD_NAMESPACE" rollout status deployment/opsflow-frontend --timeout=180s
+                            FRONTEND_STATUS=$?
+
+                            if [ "$BACKEND_UNDO" -ne 0 ] || [ "$FRONTEND_UNDO" -ne 0 ] ||
+                            [ "$BACKEND_STATUS" -ne 0 ] || [ "$FRONTEND_STATUS" -ne 0 ]; then
+                                echo "Rollback or rollback verification failed; inspect the deployment and Jenkins logs."
+                                exit 1
+                            fi
+
+                            echo "Both deployments rolled back and are available."
+                        '''
+                    }
+                }
+            }
         }
-    }
+        
 
     post {
         always {
