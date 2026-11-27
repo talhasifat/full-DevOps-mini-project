@@ -8,7 +8,7 @@ pipeline {
     parameters {
         string(
             name: 'RELEASE_TAG',
-            defaultValue: 'v1.0.2',
+            defaultValue: '',
             description: 'Optional release tag (e.g. v1.0.0) when triggering PROD promotion manually on a single-branch job.'
         )
     }
@@ -86,21 +86,21 @@ pipeline {
 
         // ==================== DEV PIPELINE (merges to main) ====================
 
-        // stage('Test') {
-        //     when {
-        //         expression { env.PIPELINE_MODE == 'DEV' }
-        //     }
-        //     steps {
-        //         dir('backend') {
-        //             echo 'Running backend tests...'
-        //             sh '''
+        stage('Test') {
+            when {
+                expression { env.PIPELINE_MODE == 'DEV' }
+            }
+            steps {
+                dir('backend') {
+                    echo 'Running backend tests...'
+                    sh '''
                         
-        //                 npm i --quiet
-        //                 npm test
-        //             '''
-        //         }
-        //     }
-        // }
+                        npm i --quiet
+                        npm test
+                    '''
+                }
+            }
+        }
 
         stage('Build Images') {
             when {
@@ -132,62 +132,62 @@ pipeline {
             }
         }
 
-        // stage('Update Trivy DB') {
-        //     when {
-        //         expression { env.PIPELINE_MODE == 'DEV' }
-        //     }
-        //     steps {
-        //         echo 'Downloading/updating Trivy vulnerability DB...'
-        //         sh '''
+        stage('Update Trivy DB') {
+            when {
+                expression { env.PIPELINE_MODE == 'DEV' }
+            }
+            steps {
+                echo 'Downloading/updating Trivy vulnerability DB...'
+                sh '''
                     
-        //             trivy image --download-db-only --no-progress --timeout 5m --db-repository ghcr.io/aquasecurity/trivy-db || \
-        //             trivy image --download-db-only --no-progress --timeout 5m --db-repository public.ecr.aws/aquasecurity/trivy-db
-        //         '''
-        //     }
-        // }
+                    trivy image --download-db-only --no-progress --timeout 5m --db-repository ghcr.io/aquasecurity/trivy-db || \
+                    trivy image --download-db-only --no-progress --timeout 5m --db-repository public.ecr.aws/aquasecurity/trivy-db
+                '''
+            }
+        }
 
-        // stage('Trivy Security Scan') {
-        //     when {
-        //         expression { env.PIPELINE_MODE == 'DEV' }
-        //     }
-        //     steps {
-        //         echo "Scanning ${FRONTEND_ECR_REPO}:${IMAGE_TAG} for ${TRIVY_SEVERITY} vulnerabilities..."
-        //         sh '''
+        stage('Trivy Security Scan') {
+            when {
+                expression { env.PIPELINE_MODE == 'DEV' }
+            }
+            steps {
+                echo "Scanning ${FRONTEND_ECR_REPO}:${IMAGE_TAG} for ${TRIVY_SEVERITY} vulnerabilities..."
+                sh '''
                     
-        //             trivy image --skip-db-update --no-progress --timeout 15m --severity "${TRIVY_SEVERITY}" --format json -o "trivy-frontend-${IMAGE_TAG}.json" "${FRONTEND_ECR_REPO}:${IMAGE_TAG}"
-        //             set +e
-        //             trivy image --skip-db-update --no-progress --timeout 15m --severity "${TRIVY_SEVERITY}" --exit-code 1 --format table -o "trivy-frontend-${IMAGE_TAG}.txt" "${FRONTEND_ECR_REPO}:${IMAGE_TAG}"
-        //             EXIT_CODE=$?
-        //             set -e
-        //             if [ "$EXIT_CODE" -eq 1 ]; then
-        //                 echo "ERROR: Trivy detected ${TRIVY_SEVERITY} vulnerabilities in ${FRONTEND_ECR_REPO}:${IMAGE_TAG}."
-        //                 cat "trivy-frontend-${IMAGE_TAG}.txt" || true
-        //                 exit 1
-        //             elif [ "$EXIT_CODE" -ne 0 ]; then
-        //                 echo "ERROR: Trivy scan failed with exit code $EXIT_CODE."
-        //                 exit "$EXIT_CODE"
-        //             fi
-        //         '''
+                    trivy image --skip-db-update --no-progress --timeout 15m --severity "${TRIVY_SEVERITY}" --format json -o "trivy-frontend-${IMAGE_TAG}.json" "${FRONTEND_ECR_REPO}:${IMAGE_TAG}"
+                    set +e
+                    trivy image --skip-db-update --no-progress --timeout 15m --severity "${TRIVY_SEVERITY}" --exit-code 1 --format table -o "trivy-frontend-${IMAGE_TAG}.txt" "${FRONTEND_ECR_REPO}:${IMAGE_TAG}"
+                    EXIT_CODE=$?
+                    set -e
+                    if [ "$EXIT_CODE" -eq 1 ]; then
+                        echo "ERROR: Trivy detected ${TRIVY_SEVERITY} vulnerabilities in ${FRONTEND_ECR_REPO}:${IMAGE_TAG}."
+                        cat "trivy-frontend-${IMAGE_TAG}.txt" || true
+                        exit 1
+                    elif [ "$EXIT_CODE" -ne 0 ]; then
+                        echo "ERROR: Trivy scan failed with exit code $EXIT_CODE."
+                        exit "$EXIT_CODE"
+                    fi
+                '''
 
-        //         echo "Scanning ${BACKEND_ECR_REPO}:${IMAGE_TAG} for ${TRIVY_SEVERITY} vulnerabilities..."
-        //         sh '''
+                echo "Scanning ${BACKEND_ECR_REPO}:${IMAGE_TAG} for ${TRIVY_SEVERITY} vulnerabilities..."
+                sh '''
                     
-        //             trivy image --skip-db-update --no-progress --timeout 15m --severity "${TRIVY_SEVERITY}" --format json -o "trivy-backend-${IMAGE_TAG}.json" "${BACKEND_ECR_REPO}:${IMAGE_TAG}"
-        //             set +e
-        //             trivy image --skip-db-update --no-progress --timeout 15m --severity "${TRIVY_SEVERITY}" --exit-code 1 --format table -o "trivy-backend-${IMAGE_TAG}.txt" "${BACKEND_ECR_REPO}:${IMAGE_TAG}"
-        //             EXIT_CODE=$?
-        //             set -e
-        //             if [ "$EXIT_CODE" -eq 1 ]; then
-        //                 echo "ERROR: Trivy detected ${TRIVY_SEVERITY} vulnerabilities in ${BACKEND_ECR_REPO}:${IMAGE_TAG}."
-        //                 cat "trivy-backend-${IMAGE_TAG}.txt" || true
-        //                 exit 1
-        //             elif [ "$EXIT_CODE" -ne 0 ]; then
-        //                 echo "ERROR: Trivy scan failed with exit code $EXIT_CODE."
-        //                 exit "$EXIT_CODE"
-        //             fi
-        //         '''
-        //     }
-        // }
+                    trivy image --skip-db-update --no-progress --timeout 15m --severity "${TRIVY_SEVERITY}" --format json -o "trivy-backend-${IMAGE_TAG}.json" "${BACKEND_ECR_REPO}:${IMAGE_TAG}"
+                    set +e
+                    trivy image --skip-db-update --no-progress --timeout 15m --severity "${TRIVY_SEVERITY}" --exit-code 1 --format table -o "trivy-backend-${IMAGE_TAG}.txt" "${BACKEND_ECR_REPO}:${IMAGE_TAG}"
+                    EXIT_CODE=$?
+                    set -e
+                    if [ "$EXIT_CODE" -eq 1 ]; then
+                        echo "ERROR: Trivy detected ${TRIVY_SEVERITY} vulnerabilities in ${BACKEND_ECR_REPO}:${IMAGE_TAG}."
+                        cat "trivy-backend-${IMAGE_TAG}.txt" || true
+                        exit 1
+                    elif [ "$EXIT_CODE" -ne 0 ]; then
+                        echo "ERROR: Trivy scan failed with exit code $EXIT_CODE."
+                        exit "$EXIT_CODE"
+                    fi
+                '''
+            }
+        }
 
         stage('Push Images to ECR & Record Digests') {
             when {
@@ -218,7 +218,7 @@ pipeline {
                         env.FRONTEND_DIGEST = sh(
                             script: '''
                                 set -x
-                                aws ecr describe-images --repository-name opsflow-rigel-frontend
+                                aws ecr describe-images \
                                     --region "$AWS_REGION" \
                                     --repository-name opsflow-rigel-frontend \
                                     --image-ids "imageTag=${IMAGE_TAG}" \
@@ -279,68 +279,68 @@ EOF
             }
             steps {
                 echo "Deploying immutable ECR images to DEV namespace ${DEV_NAMESPACE}..."
-                // withCredentials([
-                //     file(credentialsId: env.DEV_KUBECONFIG_CRED_ID, variable: 'KUBECONFIG'),
-                //     file(credentialsId: env.DEV_K8S_SECRET_CRED_ID, variable: 'K8S_SECRET_YAML'),
-                //     [$class: 'AmazonWebServicesCredentialsBinding', credentialsId: env.AWS_CREDENTIAL_ID]
-                // ]) {
-                //     sh '''
-                //         set +x
+                withCredentials([
+                    file(credentialsId: env.DEV_KUBECONFIG_CRED_ID, variable: 'KUBECONFIG'),
+                    file(credentialsId: env.DEV_K8S_SECRET_CRED_ID, variable: 'K8S_SECRET_YAML'),
+                    [$class: 'AmazonWebServicesCredentialsBinding', credentialsId: env.AWS_CREDENTIAL_ID]
+                ]) {
+                    sh '''
+                        set +x
                         
-                //         cp "$K8S_SECRET_YAML" k8s/overlays/dev/secret.yaml
-                //         kubectl apply -k k8s/overlays/dev
+                        cp "$K8S_SECRET_YAML" k8s/overlays/dev/secret.yaml
+                        kubectl apply -k k8s/overlays/dev
 
-                //         ECR_PASS=$(aws ecr get-login-password --region "$AWS_REGION")
-                //         kubectl -n "$DEV_NAMESPACE" create secret docker-registry ecr-pull-secret \
-                //             --docker-server="$ECR_REGISTRY" \
-                //             --docker-username=AWS \
-                //             --docker-password="$ECR_PASS" \
-                //             --dry-run=client -o yaml | kubectl apply -f -
-                //         unset ECR_PASS
+                        ECR_PASS=$(aws ecr get-login-password --region "$AWS_REGION")
+                        kubectl -n "$DEV_NAMESPACE" create secret docker-registry ecr-pull-secret \
+                            --docker-server="$ECR_REGISTRY" \
+                            --docker-username=AWS \
+                            --docker-password="$ECR_PASS" \
+                            --dry-run=client -o yaml | kubectl apply -f -
+                        unset ECR_PASS
 
-                //         kubectl -n "$DEV_NAMESPACE" patch serviceaccount default \
-                //             -p '{"imagePullSecrets": [{"name": "ecr-pull-secret"}]}'
+                        kubectl -n "$DEV_NAMESPACE" patch serviceaccount default \
+                            -p '{"imagePullSecrets": [{"name": "ecr-pull-secret"}]}'
 
-                //         kubectl -n "$DEV_NAMESPACE" set image deployment/opsflow-backend  "backend=${BACKEND_IMAGE_REF}"
-                //         kubectl -n "$DEV_NAMESPACE" set image deployment/opsflow-frontend "frontend=${FRONTEND_IMAGE_REF}"
+                        kubectl -n "$DEV_NAMESPACE" set image deployment/opsflow-backend  "backend=${BACKEND_IMAGE_REF}"
+                        kubectl -n "$DEV_NAMESPACE" set image deployment/opsflow-frontend "frontend=${FRONTEND_IMAGE_REF}"
 
-                //         kubectl -n "$DEV_NAMESPACE" rollout status deployment/opsflow-backend  --timeout=180s
-                //         kubectl -n "$DEV_NAMESPACE" rollout status deployment/opsflow-frontend --timeout=180s
-                //     '''
-                // }
+                        kubectl -n "$DEV_NAMESPACE" rollout status deployment/opsflow-backend  --timeout=180s
+                        kubectl -n "$DEV_NAMESPACE" rollout status deployment/opsflow-frontend --timeout=180s
+                    '''
+                }
             }
         }
 
-        // stage('Smoke Test (DEV)') {
-        //     when {
-        //         expression { env.PIPELINE_MODE == 'DEV' }
-        //     }
-        //     steps {
-        //         echo "Running liveness, readiness, and API smoke tests in ${DEV_NAMESPACE}..."
-        //         withCredentials([file(credentialsId: env.DEV_KUBECONFIG_CRED_ID, variable: 'KUBECONFIG')]) {
-        //             sh '''
+        stage('Smoke Test (DEV)') {
+            when {
+                expression { env.PIPELINE_MODE == 'DEV' }
+            }
+            steps {
+                echo "Running liveness, readiness, and API smoke tests in ${DEV_NAMESPACE}..."
+                withCredentials([file(credentialsId: env.DEV_KUBECONFIG_CRED_ID, variable: 'KUBECONFIG')]) {
+                    sh '''
                         
-        //                 kubectl -n "$DEV_NAMESPACE" port-forward service/opsflow-backend 13000:3000 >/tmp/pf-dev-backend.log 2>&1 &
-        //                 PF_BACKEND_PID=$!
-        //                 kubectl -n "$DEV_NAMESPACE" port-forward service/opsflow-frontend 18080:80 >/tmp/pf-dev-frontend.log 2>&1 &
-        //                 PF_FRONTEND_PID=$!
+                        kubectl -n "$DEV_NAMESPACE" port-forward service/opsflow-backend 13000:3000 >/tmp/pf-dev-backend.log 2>&1 &
+                        PF_BACKEND_PID=$!
+                        kubectl -n "$DEV_NAMESPACE" port-forward service/opsflow-frontend 18080:80 >/tmp/pf-dev-frontend.log 2>&1 &
+                        PF_FRONTEND_PID=$!
 
-        //                 cleanup() {
-        //                     kill "$PF_BACKEND_PID" "$PF_FRONTEND_PID" 2>/dev/null || true
-        //                 }
-        //                 trap cleanup EXIT
+                        cleanup() {
+                            kill "$PF_BACKEND_PID" "$PF_FRONTEND_PID" 2>/dev/null || true
+                        }
+                        trap cleanup EXIT
 
-        //                 curl -fsS --retry 5 --retry-delay 2 --retry-connrefused http://127.0.0.1:13000/health/live
-        //                 curl -fsS --retry 5 --retry-delay 2 --retry-connrefused http://127.0.0.1:13000/health/ready
-        //                 curl -fsS --retry 3 --retry-delay 2 http://127.0.0.1:13000/api/version
-        //                 curl -fsS --retry 3 --retry-delay 2 http://127.0.0.1:13000/api/products >/dev/null
-        //                 curl -fsS --retry 3 --retry-delay 2 http://127.0.0.1:13000/api/dashboard >/dev/null
-        //                 curl -fsS --retry 5 --retry-delay 2 --retry-connrefused -o /dev/null http://127.0.0.1:18080/
-        //                 echo "All DEV smoke checks passed."
-        //             '''
-        //         }
-        //     }
-        // }
+                        curl -fsS --retry 5 --retry-delay 2 --retry-connrefused http://127.0.0.1:13000/health/live
+                        curl -fsS --retry 5 --retry-delay 2 --retry-connrefused http://127.0.0.1:13000/health/ready
+                        curl -fsS --retry 3 --retry-delay 2 http://127.0.0.1:13000/api/version
+                        curl -fsS --retry 3 --retry-delay 2 http://127.0.0.1:13000/api/products >/dev/null
+                        curl -fsS --retry 3 --retry-delay 2 http://127.0.0.1:13000/api/dashboard >/dev/null
+                        curl -fsS --retry 5 --retry-delay 2 --retry-connrefused -o /dev/null http://127.0.0.1:18080/
+                        echo "All DEV smoke checks passed."
+                    '''
+                }
+            }
+        }
 
         // ==================== PROD PROMOTION (release tag v1.0.x) ====================
 
@@ -455,26 +455,26 @@ EOF
             }
         }
 
-        // stage('Manual Approval (PROD)') {
-        //     when {
-        //         expression { env.PIPELINE_MODE == 'PROD' }
-        //     }
-        //     steps {
-        //         timeout(time: 24, unit: 'HOURS') {
-        //             input(
-        //                 message: "Approve PROD deployment for ${env.RELEASE_TAG} (commit ${env.GIT_SHORT_COMMIT})?",
-        //                 ok: 'Promote to PROD',
-        //                 parameters: [
-        //                     text(
-        //                         name: 'PROMOTION_IMAGES',
-        //                         defaultValue: "Frontend: ${env.FRONTEND_IMAGE_REF}\nBackend: ${env.BACKEND_IMAGE_REF}",
-        //                         description: 'Immutable ECR images (tag + digest) verified in DEV'
-        //                     )
-        //                 ]
-        //             )
-        //         }
-        //     }
-        // }
+        stage('Manual Approval (PROD)') {
+            when {
+                expression { env.PIPELINE_MODE == 'PROD' }
+            }
+            steps {
+                timeout(time: 24, unit: 'HOURS') {
+                    input(
+                        message: "Approve PROD deployment for ${env.RELEASE_TAG} (commit ${env.GIT_SHORT_COMMIT})?",
+                        ok: 'Promote to PROD',
+                        parameters: [
+                            text(
+                                name: 'PROMOTION_IMAGES',
+                                defaultValue: "Frontend: ${env.FRONTEND_IMAGE_REF}\nBackend: ${env.BACKEND_IMAGE_REF}",
+                                description: 'Immutable ECR images (tag + digest) verified in DEV'
+                            )
+                        ]
+                    )
+                }
+            }
+        }
 
         stage('Deploy to PROD (k3s)') {
             when {
