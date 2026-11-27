@@ -1,6 +1,6 @@
-# DR-4: Observability & Monitoring Architecture (Team Rigel — T04)
+# DR-4: Observability & Monitoring Architecture (Team Rigel â€” T04)
 
-- **Status:** Final (Day 4 — `2026-11-26`)
+- **Status:** Final (Day 4 â€” `2026-11-26`)
 - **Ticket Reference:** Story `#656416` (`D4-04`), Tasks `#656417` & `#656418`
 - **Owner / Team:** Team Rigel (Mahin Ahmad Mahfuz, Md. Sabbir Ahmed, Talha Hossain Sifat)
 
@@ -19,9 +19,9 @@ Team Rigel deployed **Prometheus (`v3.13.5`)** with rule-based alerting and **Gr
 
 ## 3. Labeling Strategy
 Every scrape target applies mandatory identifying labels so DEV and PROD time series are cleanly separated and filterable in PromQL and Grafana:
-- `team="rigel"` — applied globally and on all targets
-- `env="dev"` | `env="prod"` | `env="monitoring"` — distinguishes environment
-- `tier="app"` | `tier="k8s"` | `tier="platform"` — distinguishes layer
+- `team="rigel"` â€” applied globally and on all targets
+- `env="dev"` | `env="prod"` | `env="monitoring"` â€” distinguishes environment
+- `tier="app"` | `tier="k8s"` | `tier="platform"` â€” distinguishes layer
 
 ## 4. Security Model (Zero Public Metrics Exposure)
 - **No public Ingress routes:** Neither Traefik Ingress (`DEV` or `PROD`) routes `/metrics`.
