@@ -85,7 +85,7 @@ variable "enable_ssh" {
 variable "allow_k8s_api" {
   description = "Open the Kubernetes API (6443) to approved sources only (decide in DR-3)"
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "enable_ssm" {
@@ -119,4 +119,10 @@ variable "root_volume_size_gb" {
 variable "ssh_public_key" {
   description = "Public SSH key content for EC2 key pair (never put private keys here)"
   type        = string
+}
+
+variable "alert_email" {
+  description = "Email for CloudWatch alarm notifications (kept in terraform.tfvars, not committed)"
+  type        = string
+  default     = ""
 }
