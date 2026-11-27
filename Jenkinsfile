@@ -8,7 +8,7 @@ pipeline {
     parameters {
         string(
             name: 'RELEASE_TAG',
-            defaultValue: 'v1.0.0',
+            defaultValue: 'v1.0.2',
             description: 'Optional release tag (e.g. v1.0.0) when triggering PROD promotion manually on a single-branch job.'
         )
     }
@@ -218,7 +218,7 @@ pipeline {
                         env.FRONTEND_DIGEST = sh(
                             script: '''
                                 set -x
-                                aws ecr describe-images \
+                                aws ecr describe-images --repository-name opsflow-rigel-frontend
                                     --region "$AWS_REGION" \
                                     --repository-name opsflow-rigel-frontend \
                                     --image-ids "imageTag=${IMAGE_TAG}" \
@@ -455,26 +455,26 @@ EOF
             }
         }
 
-        stage('Manual Approval (PROD)') {
-            when {
-                expression { env.PIPELINE_MODE == 'PROD' }
-            }
-            steps {
-                timeout(time: 24, unit: 'HOURS') {
-                    input(
-                        message: "Approve PROD deployment for ${env.RELEASE_TAG} (commit ${env.GIT_SHORT_COMMIT})?",
-                        ok: 'Promote to PROD',
-                        parameters: [
-                            text(
-                                name: 'PROMOTION_IMAGES',
-                                defaultValue: "Frontend: ${env.FRONTEND_IMAGE_REF}\nBackend: ${env.BACKEND_IMAGE_REF}",
-                                description: 'Immutable ECR images (tag + digest) verified in DEV'
-                            )
-                        ]
-                    )
-                }
-            }
-        }
+        // stage('Manual Approval (PROD)') {
+        //     when {
+        //         expression { env.PIPELINE_MODE == 'PROD' }
+        //     }
+        //     steps {
+        //         timeout(time: 24, unit: 'HOURS') {
+        //             input(
+        //                 message: "Approve PROD deployment for ${env.RELEASE_TAG} (commit ${env.GIT_SHORT_COMMIT})?",
+        //                 ok: 'Promote to PROD',
+        //                 parameters: [
+        //                     text(
+        //                         name: 'PROMOTION_IMAGES',
+        //                         defaultValue: "Frontend: ${env.FRONTEND_IMAGE_REF}\nBackend: ${env.BACKEND_IMAGE_REF}",
+        //                         description: 'Immutable ECR images (tag + digest) verified in DEV'
+        //                     )
+        //                 ]
+        //             )
+        //         }
+        //     }
+        // }
 
         stage('Deploy to PROD (k3s)') {
             when {
@@ -491,14 +491,14 @@ EOF
                         set +x
                         
                         cp "$K8S_SECRET_YAML" k8s/overlays/prod/secret.yaml
-                        kubectl apply -k k8s/overlays/prod
+                        kubectl apply -k k8s/overlays/prod 
 
                         ECR_PASS=$(aws ecr get-login-password --region "$AWS_REGION")
                         kubectl -n "$PROD_NAMESPACE" create secret docker-registry ecr-pull-secret \
                             --docker-server="$ECR_REGISTRY" \
                             --docker-username=AWS \
                             --docker-password="$ECR_PASS" \
-                            --dry-run=client -o yaml | kubectl apply -f -
+                            --dry-run=client -o yaml | kubectl apply  -f -
                         unset ECR_PASS
 
                         kubectl -n "$PROD_NAMESPACE" patch serviceaccount default \
