@@ -263,6 +263,68 @@
         "graphMode": "none",
         "textMode": "value_and_name"
       }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Backend HTTP 5xx Rate",
+      "description": "Percentage of backend requests returning 5xx over a five-minute rate window.",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 27 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (sum by (env) (rate(opsflow_http_requests_total{team=\"rigel\", env=~\"$env\", status_code=~\"5..\"}[5m])) / clamp_min(sum by (env) (rate(opsflow_http_requests_total{team=\"rigel\", env=~\"$env\"}[5m])), 0.001))",
+          "legendFormat": "{{env}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 1 },
+              { "color": "red", "value": 5 }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Backend Process RSS (% of 256 MiB limit)",
+      "description": "Node.js process resident memory as a percentage of the backend's 256 MiB Kubernetes memory limit.",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 27 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * opsflow_process_process_resident_memory_bytes{team=\"rigel\", env=~\"$env\"} / 268435456",
+          "legendFormat": "{{env}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 70 },
+              { "color": "red", "value": 80 }
+            ]
+          }
+        },
+        "overrides": []
+      }
     }
   ]
 }

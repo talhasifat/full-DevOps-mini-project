@@ -1,0 +1,604 @@
+{
+  "uid": "nexora-opsflow-team-rigel",
+  "title": "Nexora OpsFlow Team Rigel",
+  "description": "Plain-language operations view for DEV and PROD. Green indicates healthy; investigate amber and red panels.",
+  "tags": ["nexora", "opsflow", "rigel", "dev", "prod"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "DEV | Cluster health",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "panels": []
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Ready OpsFlow Pods",
+      "description": "Number of OpsFlow pods Kubernetes currently reports as ready.",
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 1 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(kube_pod_status_ready{team=\"rigel\", env=\"dev\", condition=\"true\", namespace=\"opsflow-dev\"})",
+          "legendFormat": "Ready pods"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Pod Restarts (24h)",
+      "description": "Container restarts recorded in the last 24 hours. A rising count may indicate instability.",
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 1 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(kube_pod_container_status_restarts_total{team=\"rigel\", env=\"dev\", namespace=\"opsflow-dev\"}[24h]))",
+          "legendFormat": "Restarts"
+        }
+      ],
+      "fieldConfig": { "defaults": { "min": 0, "decimals": 0 }, "overrides": [] },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "MySQL Storage Claims Bound",
+      "description": "Persistent storage claims in opsflow-dev that Kubernetes reports as bound.",
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 1 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(kube_persistentvolumeclaim_status_phase{team=\"rigel\", env=\"dev\", namespace=\"opsflow-dev\", phase=\"Bound\"})",
+          "legendFormat": "Bound claims"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Kubernetes Nodes Ready",
+      "description": "Number of DEV cluster nodes Kubernetes reports as ready.",
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 1 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(kube_node_status_condition{team=\"rigel\", env=\"dev\", condition=\"Ready\", status=\"true\"})",
+          "legendFormat": "Ready nodes"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 6,
+      "type": "row",
+      "title": "DEV | Application performance",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 6 },
+      "panels": []
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Backend Availability",
+      "description": "UP means Prometheus can reach the DEV backend metrics endpoint; DOWN means the scrape failed.",
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 7 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{team=\"rigel\", env=\"dev\", job=\"opsflow-app-dev\"}",
+          "legendFormat": "Backend"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "DOWN", "color": "red" }, "1": { "text": "UP", "color": "green" } } }
+          ],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Requests per Second",
+      "description": "Backend requests per second, averaged over the last five minutes.",
+      "gridPos": { "h": 5, "w": 9, "x": 6, "y": 7 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(opsflow_http_requests_total{team=\"rigel\", env=\"dev\"}[5m]))",
+          "legendFormat": "Requests/sec"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "reqps", "min": 0 }, "overrides": [] }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Failed Requests (5xx)",
+      "description": "Percentage of backend requests returning a server error. The alert threshold is 5% for five minutes.",
+      "gridPos": { "h": 5, "w": 9, "x": 15, "y": 7 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (sum(rate(opsflow_http_requests_total{team=\"rigel\", env=\"dev\", status_code=~\"5..\"}[5m])) / clamp_min(sum(rate(opsflow_http_requests_total{team=\"rigel\", env=\"dev\"}[5m])), 0.001))",
+          "legendFormat": "5xx errors"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 1 }, { "color": "red", "value": 5 }] }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "API Response Time (95th percentile)",
+      "description": "The response time below which 95% of measured backend requests completed.",
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * histogram_quantile(0.95, sum by (le) (rate(opsflow_http_request_duration_seconds_bucket{team=\"rigel\", env=\"dev\"}[5m])))",
+          "legendFormat": "p95 response time"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ms", "min": 0 }, "overrides": [] }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Backend CPU",
+      "description": "Node.js process CPU use as a percentage of one CPU core.",
+      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * rate(opsflow_process_process_cpu_user_seconds_total{team=\"rigel\", env=\"dev\"}[5m])",
+          "legendFormat": "User CPU"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0 }, "overrides": [] }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Backend Memory",
+      "description": "Node.js process resident memory as a percentage of the 256 MiB container limit. Alert threshold: 80% for five minutes.",
+      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * opsflow_process_process_resident_memory_bytes{team=\"rigel\", env=\"dev\"} / 268435456",
+          "legendFormat": "Process memory"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 70 }, { "color": "red", "value": 80 }] }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 13,
+      "type": "row",
+      "title": "DEV | Business insights",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 18 },
+      "panels": []
+    },
+    {
+      "id": 14,
+      "type": "stat",
+      "title": "Orders Created (24h)",
+      "description": "Orders created by the backend during the last 24 hours.",
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 19 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(opsflow_orders_created_total{team=\"rigel\", env=\"dev\"}[24h]))",
+          "legendFormat": "Orders"
+        }
+      ],
+      "fieldConfig": { "defaults": { "min": 0, "decimals": 0 }, "overrides": [] },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Order Status Changes (24h)",
+      "description": "Backend-recorded order status transitions, grouped by the new status.",
+      "gridPos": { "h": 6, "w": 16, "x": 8, "y": 19 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (status) (increase(opsflow_order_status_changes_total{team=\"rigel\", env=\"dev\"}[24h]))",
+          "legendFormat": "{{status}}"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short", "min": 0 }, "overrides": [] }
+    },
+    {
+      "id": 16,
+      "type": "row",
+      "title": "PROD | Cluster health",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 25 },
+      "panels": []
+    },
+    {
+      "id": 17,
+      "type": "stat",
+      "title": "Ready OpsFlow Pods",
+      "description": "Number of OpsFlow pods Kubernetes currently reports as ready.",
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 26 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(kube_pod_status_ready{team=\"rigel\", env=\"prod\", condition=\"true\", namespace=\"opsflow-prod\"})",
+          "legendFormat": "Ready pods"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 18,
+      "type": "stat",
+      "title": "Pod Restarts (24h)",
+      "description": "Container restarts recorded in the last 24 hours. A rising count may indicate instability.",
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 26 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(kube_pod_container_status_restarts_total{team=\"rigel\", env=\"prod\", namespace=\"opsflow-prod\"}[24h]))",
+          "legendFormat": "Restarts"
+        }
+      ],
+      "fieldConfig": { "defaults": { "min": 0, "decimals": 0 }, "overrides": [] },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 19,
+      "type": "stat",
+      "title": "MySQL Storage Claims Bound",
+      "description": "Persistent storage claims in opsflow-prod that Kubernetes reports as bound.",
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 26 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(kube_persistentvolumeclaim_status_phase{team=\"rigel\", env=\"prod\", namespace=\"opsflow-prod\", phase=\"Bound\"})",
+          "legendFormat": "Bound claims"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 20,
+      "type": "stat",
+      "title": "Kubernetes Nodes Ready",
+      "description": "Number of PROD cluster nodes Kubernetes reports as ready.",
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 26 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(kube_node_status_condition{team=\"rigel\", env=\"prod\", condition=\"Ready\", status=\"true\"})",
+          "legendFormat": "Ready nodes"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 21,
+      "type": "row",
+      "title": "PROD | Application performance",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 31 },
+      "panels": []
+    },
+    {
+      "id": 22,
+      "type": "stat",
+      "title": "Backend Availability",
+      "description": "UP means Prometheus can reach the PROD backend metrics endpoint; DOWN means the scrape failed.",
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 32 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{team=\"rigel\", env=\"prod\", job=\"opsflow-app-prod\"}",
+          "legendFormat": "Backend"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "DOWN", "color": "red" }, "1": { "text": "UP", "color": "green" } } }
+          ],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 23,
+      "type": "timeseries",
+      "title": "Requests per Second",
+      "description": "Backend requests per second, averaged over the last five minutes.",
+      "gridPos": { "h": 5, "w": 9, "x": 6, "y": 32 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(opsflow_http_requests_total{team=\"rigel\", env=\"prod\"}[5m]))",
+          "legendFormat": "Requests/sec"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "reqps", "min": 0 }, "overrides": [] }
+    },
+    {
+      "id": 24,
+      "type": "timeseries",
+      "title": "Failed Requests (5xx)",
+      "description": "Percentage of backend requests returning a server error. The alert threshold is 5% for five minutes.",
+      "gridPos": { "h": 5, "w": 9, "x": 15, "y": 32 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (sum(rate(opsflow_http_requests_total{team=\"rigel\", env=\"prod\", status_code=~\"5..\"}[5m])) / clamp_min(sum(rate(opsflow_http_requests_total{team=\"rigel\", env=\"prod\"}[5m])), 0.001))",
+          "legendFormat": "5xx errors"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 1 }, { "color": "red", "value": 5 }] }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 25,
+      "type": "timeseries",
+      "title": "API Response Time (95th percentile)",
+      "description": "The response time below which 95% of measured backend requests completed.",
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 37 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * histogram_quantile(0.95, sum by (le) (rate(opsflow_http_request_duration_seconds_bucket{team=\"rigel\", env=\"prod\"}[5m])))",
+          "legendFormat": "p95 response time"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ms", "min": 0 }, "overrides": [] }
+    },
+    {
+      "id": 26,
+      "type": "timeseries",
+      "title": "Backend CPU",
+      "description": "Node.js process CPU use as a percentage of one CPU core.",
+      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 37 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * rate(opsflow_process_process_cpu_user_seconds_total{team=\"rigel\", env=\"prod\"}[5m])",
+          "legendFormat": "User CPU"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0 }, "overrides": [] }
+    },
+    {
+      "id": 27,
+      "type": "timeseries",
+      "title": "Backend Memory",
+      "description": "Node.js process resident memory as a percentage of the 256 MiB container limit. Alert threshold: 80% for five minutes.",
+      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 37 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * opsflow_process_process_resident_memory_bytes{team=\"rigel\", env=\"prod\"} / 268435456",
+          "legendFormat": "Process memory"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 70 }, { "color": "red", "value": 80 }] }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 28,
+      "type": "row",
+      "title": "PROD | Business insights",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 43 },
+      "panels": []
+    },
+    {
+      "id": 29,
+      "type": "stat",
+      "title": "Orders Created (24h)",
+      "description": "Orders created by the backend during the last 24 hours.",
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 44 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(opsflow_orders_created_total{team=\"rigel\", env=\"prod\"}[24h]))",
+          "legendFormat": "Orders"
+        }
+      ],
+      "fieldConfig": { "defaults": { "min": 0, "decimals": 0 }, "overrides": [] },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 30,
+      "type": "timeseries",
+      "title": "Order Status Changes (24h)",
+      "description": "Backend-recorded order status transitions, grouped by the new status.",
+      "gridPos": { "h": 6, "w": 16, "x": 8, "y": 44 },
+      "datasource": { "type": "prometheus", "uid": "opsflow-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (status) (increase(opsflow_order_status_changes_total{team=\"rigel\", env=\"prod\"}[24h]))",
+          "legendFormat": "{{status}}"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short", "min": 0 }, "overrides": [] }
+    }
+  ]
+}

@@ -21,3 +21,28 @@ groups:
         annotations:
           summary: "PROD OpsFlow ready pod count dropped below 3"
           description: "opsflow-prod has fewer than 3 Ready pods."
+
+      - alert: OpsFlowHighHttp5xxRate
+        expr: |
+          (
+            sum by (env) (rate(opsflow_http_requests_total{team="rigel", status_code=~"5.."}[5m]))
+            /
+            clamp_min(sum by (env) (rate(opsflow_http_requests_total{team="rigel"}[5m])), 0.001)
+          ) > 0.05
+        for: 5m
+        labels:
+          team: rigel
+          severity: warning
+        annotations:
+          summary: "High HTTP 5xx rate in {{ $labels.env }}"
+          description: "More than 5% of OpsFlow backend requests returned 5xx for 5 minutes."
+
+      - alert: OpsFlowBackendHighProcessMemory
+        expr: max by (env) (opsflow_process_process_resident_memory_bytes{team="rigel"}) > 214748365
+        for: 5m
+        labels:
+          team: rigel
+          severity: warning
+        annotations:
+          summary: "OpsFlow backend process memory is high in {{ $labels.env }}"
+          description: "Backend process RSS exceeded 80% of its 256 MiB memory limit for 5 minutes."
