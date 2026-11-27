@@ -48,3 +48,7 @@ output "prod_ssh_command" {
   description = "SSH command using your local private key"
   value       = "ssh -i ~/.ssh/nexora-${var.team}-prod ubuntu@${aws_eip.prod.public_ip}"
 }
+
+output "alerts_topic_arn" {
+  value = aws_sns_topic.alerts.arn
+}
